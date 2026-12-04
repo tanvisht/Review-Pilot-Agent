@@ -1,0 +1,15 @@
+diff --git a/src/main/java/acme/OrderService.java b/src/main/java/acme/OrderService.java
+index 9a8b7c6..6c7b8a9 100644
+--- a/src/main/java/acme/OrderService.java
++++ b/src/main/java/acme/OrderService.java
+@@ -10,7 +10,9 @@ public class OrderService {
+     }
+ 
+     public Order find(long id) {
+-        return repo.findById(id).orElseThrow();
++        Order o = repo.findById(id).orElse(null);
++        log.info("found order " + o.getId());
++        return o;
+     }
+ 
+     public void cancel(long id) {

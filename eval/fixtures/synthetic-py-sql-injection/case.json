@@ -1,0 +1,19 @@
+{
+  "id": "synthetic-py-sql-injection",
+  "source": "synthetic",
+  "language": "python",
+  "title": "Add user search endpoint",
+  "human_comments": [
+    {
+      "path": "app/users.py",
+      "line": 11,
+      "body": "This interpolates the query string into SQL; use a parameter."
+    },
+    {
+      "path": "app/users.py",
+      "line": 10,
+      "body": "The connection is never closed; use a context manager."
+    }
+  ],
+  "diff_file": "pr.diff"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "synthetic-java-null-deref",
+  "source": "synthetic",
+  "language": "java",
+  "title": "Log order lookups",
+  "human_comments": [
+    {
+      "path": "src/main/java/acme/OrderService.java",
+      "line": 14,
+      "body": "o is null when the order does not exist, so this throws NPE; keep orElseThrow."
+    }
+  ],
+  "diff_file": "pr.diff"
+}

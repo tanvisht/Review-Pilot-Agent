@@ -1,0 +1,19 @@
+{
+  "id": "synthetic-ts-pagination",
+  "source": "synthetic",
+  "language": "typescript",
+  "title": "Paginate and render results",
+  "human_comments": [
+    {
+      "path": "src/paginate.ts",
+      "line": 2,
+      "body": "Off by one: page 0 skips the first item."
+    },
+    {
+      "path": "src/paginate.ts",
+      "line": 7,
+      "body": "title is user input; innerHTML here is an XSS sink."
+    }
+  ],
+  "diff_file": "pr.diff"
+}
