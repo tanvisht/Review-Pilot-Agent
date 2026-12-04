@@ -487,9 +487,9 @@ git clone https://github.com/tanvisht/Review-Pilot-Agent.git && cd Review-Pilot-
 cp deploy/.env.example .env   # set ANTHROPIC_API_KEY (or OPENAI_API_KEY), GITHUB_TOKEN, LANGSMITH_API_KEY
 
 # 3. run everything
-docker compose -f deploy/docker-compose.yml up --build
+docker compose -f deploy/docker-compose.yml --env-file .env up --build
 
-# console:  http://localhost:3000
+# console:  http://localhost:3000   (Day 4; not in compose yet)
 # api:      http://localhost:8000/docs
 # gateway:  http://localhost:8080/actuator/health
 ```
@@ -535,10 +535,14 @@ Per-repo overrides live in `.reviewpilot.yml` at the repo root (ignored paths, e
 
 - [x] Architecture & design doc (this README)
 - [x] Engine: schemas, diff parser, validator, LangGraph graph, CrewAI crew, retrieval, API/SSE, CLI, MCP server + tests
-- [ ] CrewAI specialists, LlamaIndex context, MCP GitHub server
-- [ ] Java gateway with JUnit suite
+- [x] MCP GitHub server (Node/TS) with Vitest suite
+- [x] Java gateway (HMAC, idempotency, rate limit, Redis stream) with JUnit suite
+- [x] Engine worker consuming the gateway's Redis stream
+- [x] Eval harness + fixture freezer (synthetic smoke fixtures only; real corpus not yet collected)
+- [x] CI workflows (Python, Node, Java, compose) and docker compose stack
 - [ ] Console (Next.js) with live review + demo video
-- [ ] Eval harness + CI workflows
+- [ ] Real eval corpus and committed results
+- [ ] Postgres persistence (jobs, findings, repos) and checkpointer
 - [ ] GitHub App installation flow
 
 ## License
