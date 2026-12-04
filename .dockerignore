@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/target
+**/.venv
+.venv
+**/__pycache__
+**/.pytest_cache
+**/.hypothesis
+.git
+.env

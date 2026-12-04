@@ -1,0 +1,69 @@
+# Local stack: gateway -> Redis stream -> engine worker; engine API for the console.
+#   cp deploy/.env.example .env   (repo root)  then
+#   docker compose -f deploy/docker-compose.yml --env-file .env up --build
+name: review-pilot
+
+x-engine-env: &engine-env
+  LLM_PROVIDER: ${LLM_PROVIDER:-}
+  LLM_MODEL: ${LLM_MODEL:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+  REVIEW_PILOT_ALLOW_WRITE: ${REVIEW_PILOT_ALLOW_WRITE:-0}
+  MAX_COMMENTS: ${MAX_COMMENTS:-15}
+  HITL_BLOCKERS: ${HITL_BLOCKERS:-0}
+  LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+  LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-review-pilot}
+  REDIS_URL: redis://redis:6379/0
+  REVIEW_JOBS_STREAM: review-jobs
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  gateway:
+    build: ../gateway
+    depends_on:
+      redis: { condition: service_healthy }
+    environment:
+      GATEWAY_STORE: redis
+      GATEWAY_REDIS_HEALTH: "true"
+      REDIS_URL: redis://redis:6379/0
+      REVIEW_JOBS_STREAM: review-jobs
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:?set GITHUB_WEBHOOK_SECRET in .env}
+      GATEWAY_ENCRYPTION_KEY: ${GATEWAY_ENCRYPTION_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    ports: ["8080:8080"]
+
+  api:
+    build:
+      context: ..
+      dockerfile: engine/Dockerfile
+    environment:
+      <<: *engine-env
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    build:
+      context: ..
+      dockerfile: engine/Dockerfile
+    command: ["review-pilot", "worker"]
+    depends_on:
+      redis: { condition: service_healthy }
+    environment: *engine-env
+
+volumes:
+  redis-data:
