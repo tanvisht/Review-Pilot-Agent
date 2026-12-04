@@ -1,0 +1,36 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: review-pilot-gateway
+  threads:
+    virtual:
+      enabled: true
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+
+gateway:
+  # memory | redis. "memory" keeps everything in-process (local dev, tests).
+  store: ${GATEWAY_STORE:memory}
+  webhook-secret: ${GITHUB_WEBHOOK_SECRET:}
+  stream-key: ${REVIEW_JOBS_STREAM:review-jobs}
+  idempotency-ttl: 24h
+  accepted-actions: opened,synchronize,reopened,ready_for_review
+  skip-drafts: true
+  rate-limit:
+    capacity: ${RATE_LIMIT_CAPACITY:20}
+    refill-per-minute: ${RATE_LIMIT_REFILL_PER_MINUTE:10}
+  # base64-encoded 32-byte AES key for tokens at rest; required to register repos with a token
+  encryption-key: ${GATEWAY_ENCRYPTION_KEY:}
+  cors-origins: ${CORS_ORIGINS:http://localhost:3000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  health:
+    redis:
+      enabled: ${GATEWAY_REDIS_HEALTH:false}
