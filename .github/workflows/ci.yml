@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: engine + eval (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: engine/pyproject.toml
+      - name: Install engine
+        run: pip install -e "engine[dev,llm]"
+      - name: Lint (syntax + pyflakes)
+        run: ruff check --select E9,F engine/review_pilot engine/tests eval
+      - name: Engine tests
+        working-directory: engine
+        run: pytest
+      - name: Eval harness tests
+        run: pytest eval/tests -q
+      - name: Eval smoke run (synthetic fixtures, offline provider)
+        run: python eval/harness.py --provider heuristic --no-write
+
+  node:
+    name: mcp-github (vitest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp-github
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mcp-github/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  java:
+    name: gateway (JUnit)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test (Testcontainers uses the runner's Docker)
+        run: mvn -B -ntp verify
+
+  compose:
+    name: docker compose config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose file
+        run: GITHUB_WEBHOOK_SECRET=ci docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config -q
