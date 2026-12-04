@@ -34,7 +34,7 @@ class Settings(BaseModel):
     @classmethod
     def from_env(cls, **overrides) -> "Settings":
         env = os.environ
-        provider = env.get("LLM_PROVIDER")
+        provider = (env.get("LLM_PROVIDER") or "").strip() or None
         if provider is None:
             provider = ("anthropic" if env.get("ANTHROPIC_API_KEY")
                         else "openai" if env.get("OPENAI_API_KEY") else "heuristic")
