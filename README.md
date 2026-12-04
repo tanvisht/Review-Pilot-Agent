@@ -534,7 +534,7 @@ Per-repo overrides live in `.reviewpilot.yml` at the repo root (ignored paths, e
 ## Roadmap
 
 - [x] Architecture & design doc (this README)
-- [ ] Engine: schemas, diff parser, validator, graph skeleton with fake LLM + tests
+- [x] Engine: schemas, diff parser, validator, LangGraph graph, CrewAI crew, retrieval, API/SSE, CLI, MCP server + tests
 - [ ] CrewAI specialists, LlamaIndex context, MCP GitHub server
 - [ ] Java gateway with JUnit suite
 - [ ] Console (Next.js) with live review + demo video

@@ -15,6 +15,8 @@ dependencies = [
   "fastapi>=0.110",
   "uvicorn>=0.29",
   "mcp>=1.2",
+  # fastapi telemetry calls the pre-1.46 positional get_logger API
+  "opentelemetry-api<1.46",
 ]
 
 [project.optional-dependencies]
