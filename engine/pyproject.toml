@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "review-pilot"
+version = "0.1.0"
+description = "Multi-agent pull-request reviewer: LangGraph + CrewAI + LlamaIndex + PydanticAI + MCP"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "pydantic>=2.7",
+  "langgraph>=0.2",
+  "httpx>=0.27",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "mcp>=1.2",
+]
+
+[project.optional-dependencies]
+llm = ["pydantic-ai-slim[anthropic,openai]>=0.4"]
+crew = ["crewai>=0.80"]
+index = ["llama-index-core>=0.11"]
+tracing = ["langsmith>=0.1"]
+all = ["review-pilot[llm,crew,index,tracing]"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "hypothesis>=6", "ruff>=0.5"]
+
+[project.scripts]
+review-pilot = "review_pilot.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["review_pilot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
