@@ -4,6 +4,7 @@
   review-pilot diff [FILE|-] [--json]          # review a local unified diff
   review-pilot serve [--host 0.0.0.0 --port 8000]
   review-pilot mcp                              # stdio MCP server
+  review-pilot worker [--redis-url URL]         # consume the gateway's review-jobs stream
 """
 
 from __future__ import annotations
@@ -46,6 +47,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
     sub.add_parser("mcp", help="run as an MCP server over stdio")
+    w = sub.add_parser("worker", help="consume review jobs from the Redis stream fed by the gateway")
+    w.add_argument("--redis-url", default=None, help="default: $REDIS_URL or redis://localhost:6379")
+    w.add_argument("--stream", default=None, help="default: $REVIEW_JOBS_STREAM or review-jobs")
     args = p.parse_args(argv)
 
     if args.cmd == "review":
@@ -70,6 +74,16 @@ def main(argv: list[str] | None = None) -> int:
         from review_pilot.mcp_server.server import main as mcp_main
 
         mcp_main()
+    elif args.cmd == "worker":
+        import logging
+        import os
+
+        from review_pilot.worker import StreamWorker
+
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+        url = args.redis_url or os.environ.get("REDIS_URL", "redis://localhost:6379")
+        stream = args.stream or os.environ.get("REVIEW_JOBS_STREAM", "review-jobs")
+        StreamWorker.from_url(url, stream=stream).run_forever()
     return 0
 
 
