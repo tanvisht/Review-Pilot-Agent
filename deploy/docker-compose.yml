@@ -1,4 +1,4 @@
-# Local stack: gateway -> Redis stream -> engine worker; engine API for the console.
+# Local stack: gateway -> Redis stream -> engine worker; engine API + console on :3000.
 #   cp deploy/.env.example .env   (repo root)  then
 #   docker compose -f deploy/docker-compose.yml --env-file .env up --build
 name: review-pilot
@@ -64,6 +64,16 @@ services:
     depends_on:
       redis: { condition: service_healthy }
     environment: *engine-env
+
+  console:
+    build:
+      context: ../console
+      args:
+        NEXT_PUBLIC_ENGINE_URL: ${CONSOLE_ENGINE_URL:-http://localhost:8000}
+        NEXT_PUBLIC_GATEWAY_URL: ${CONSOLE_GATEWAY_URL:-http://localhost:8080}
+    depends_on:
+      api: { condition: service_healthy }
+    ports: ["3000:3000"]
 
 volumes:
   redis-data:
