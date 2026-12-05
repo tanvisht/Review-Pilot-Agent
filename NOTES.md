@@ -20,10 +20,35 @@ is actually done, what was verified where, and what still needs a tool or creden
   - `eval/`: harness, `freeze.py`, three synthetic fixtures. Eval tests: 8 passing.
   - `deploy/`: docker compose (redis, gateway, api, worker), Dockerfiles, `.env.example`. Not run
     locally (no Docker on the dev machine); CI validates `docker compose config`.
-  - `.github/workflows/ci.yml`: python, node, java, compose jobs � all green on the first run.
-- **Day 4** — console (Next.js) — not started.
+  - `.github/workflows/ci.yml`: python, node, java, compose jobs — all green on the first run.
+- **Day 4** (2026-12-05)
+  - `console/`: Next.js 16 / React 19 app. Landing (hero, CLI panel, illustrative product mockup built from the
+    live components, how-it-works, review-graph SVG, containers, request lifecycle, demo section, specs),
+    `/connect` (gateway `/api/repos` register/list/disconnect, webhook values) and `/review` (PR URL or pasted
+    diff → engine job → EventSource on `/api/reviews/:id/events`, node-by-node progress, findings grouped by
+    file with filters and inline diff for pasted diffs, recent jobs).
+  - Vitest: 53 tests passing locally (Node 24) — reducer, parsing, ranking, diff map, API client, components,
+    and a contract test replaying an SSE stream recorded from the real engine (heuristic provider, in-process
+    TestClient) via `console/scripts/record_engine_events.py`. `tsc` and `next build` clean.
+  - Recording that stream caught a bug in my own hand-written sample diff (wrong hunk counts, rejected by the
+    engine's strict parser) before it shipped.
+  - Docker image (standalone output), `console` service in compose, CI `console` job (typecheck/test/build).
+  - **Not verified in a browser this run**: the scheduled run could not start local servers (preview start was
+    declined), so the pages were not visually reviewed and browser EventSource/CORS behaviour against a live
+    engine was not exercised. The data path is covered by the recorded-stream contract test only.
 
 ## TODO (needs a tool, credential or decision)
+
+- [ ] **Console visual + live check**: run `review-pilot serve` + `npm run dev` and review `/`, `/connect`, `/review`
+      in a browser (layout at mobile widths, SSE through CORS, gateway errors). Not done by the Day 4 run.
+- [ ] **Demo video**: `npm i --no-save playwright && npx playwright install chromium && npm run record-demo` with the
+      stack running, then commit `console/public/demo/review-pilot-demo.webm`. Needs a browser-capable machine.
+- [ ] **Console Playwright smoke test** (README testing table) is not written; would need Playwright browsers in CI.
+- [ ] **PR-review inline diff**: the engine's `ReviewResult` has no hunks, so `/review` shows diff excerpts only for
+      pasted diffs. Add changed hunks (or a diff endpoint) to the result.
+- [ ] **LangSmith trace links** on `/review`: the engine does not expose the run URL yet.
+- [ ] **Recent jobs** on `/review` come from the API's in-process store, so webhook-triggered reviews (worker) do
+      not appear until the API ↔ worker item below is done.
 
 - [ ] **Java toolchain locally**: install a JDK 21 + Maven to run `make test-gateway` before pushing;
       until then gateway changes are verified only by CI.

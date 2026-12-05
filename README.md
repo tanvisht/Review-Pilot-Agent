@@ -104,7 +104,7 @@ flowchart TB
         VS[(Vector store<br/>pgvector / local)]
     end
 
-    UI["<b>console</b> (Next.js 14)<br/>landing · demo · connect · live review"]
+    UI["<b>console</b> (Next.js 16)<br/>landing · demo · connect · live review"]
 
     GH[(GitHub)] -->|webhook| GW
     GW -->|XADD job| RD
@@ -303,7 +303,9 @@ A developer-docs-style dark UI (grid lines, mono accents, large type) with:
 - **Landing:** what it does, architecture explainer, embedded demo video.
 - **Connect:** paste a repo + token (or install the GitHub App), choose dry-run / live.
 - **Review a PR:** paste a PR URL → watch each graph node light up via SSE, then browse findings grouped by file with the diff inline.
-- **Traces:** deep-link to the LangSmith run for every review.
+- **Traces:** deep-link to the LangSmith run for every review *(not built yet: the engine does not return a run URL)*.
+
+Implementation notes: the browser calls the engine (`NEXT_PUBLIC_ENGINE_URL`) and gateway (`NEXT_PUBLIC_GATEWAY_URL`) directly; the SSE reducer de-duplicates by `seq` because the engine replays its backlog on every connect. Inline diffs are shown for pasted-diff reviews (the PR result does not carry hunks yet). See [`console/README.md`](console/README.md).
 
 ## Data model
 
@@ -448,7 +450,7 @@ Results are produced by `make eval` and written to `eval/results/` with the exac
 | Contract | Pytest against `github-mcp` with recorded HTTP (respx/vcr) | tool schemas and outputs |
 | Gateway | JUnit 5, MockMvc, Testcontainers (Redis) | HMAC, idempotency, filtering, rate limit |
 | MCP server | Vitest | tool handlers, pagination, rate-limit handling |
-| Console | Vitest + Playwright smoke | connect flow, SSE rendering |
+| Console | Vitest + Testing Library; contract test on an SSE stream recorded from the engine | SSE reducer, findings/diff rendering, API client (Playwright smoke: not yet) |
 | Eval | `make eval` (LangSmith datasets) | quality regressions, gated in CI on a small subset |
 
 All unit/graph tests run **without network or API keys**. CI: GitHub Actions matrix (python, java, node).
@@ -489,7 +491,7 @@ cp deploy/.env.example .env   # set ANTHROPIC_API_KEY (or OPENAI_API_KEY), GITHU
 # 3. run everything
 docker compose -f deploy/docker-compose.yml --env-file .env up --build
 
-# console:  http://localhost:3000   (Day 4; not in compose yet)
+# console:  http://localhost:3000
 # api:      http://localhost:8000/docs
 # gateway:  http://localhost:8080/actuator/health
 ```
@@ -540,7 +542,9 @@ Per-repo overrides live in `.reviewpilot.yml` at the repo root (ignored paths, e
 - [x] Engine worker consuming the gateway's Redis stream
 - [x] Eval harness + fixture freezer (synthetic smoke fixtures only; real corpus not yet collected)
 - [x] CI workflows (Python, Node, Java, compose) and docker compose stack
-- [ ] Console (Next.js) with live review + demo video
+- [x] Console (Next.js): landing, architecture, Connect, live Review-a-PR over SSE
+- [ ] Demo video recording (`console/scripts/record-demo.mjs` is ready; recording not yet committed)
+- [ ] Console Playwright smoke test and LangSmith trace links
 - [ ] Real eval corpus and committed results
 - [ ] Postgres persistence (jobs, findings, repos) and checkpointer
 - [ ] GitHub App installation flow
