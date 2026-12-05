@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <pattern id="g" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M80 0H0V80" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="#000"/>
+  <rect width="1600" height="900" fill="url(#g)"/>
+  <g fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1">
+    <path d="M80 74v12M74 80h12"/><path d="M1520 74v12M1514 80h12"/>
+    <path d="M80 814v12M74 820h12"/><path d="M1520 814v12M1514 820h12"/>
+  </g>
+  <text x="120" y="190" fill="rgba(255,255,255,0.6)" font-family="monospace" font-size="22" letter-spacing="2">[ REVIEW PILOT · DEMO ]</text>
+  <text x="114" y="400" fill="#fff" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="150" letter-spacing="-8">Watch one run.</text>
+  <rect x="120" y="500" width="96" height="96" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M155 525v46l38-23z" fill="#fff"/>
+</svg>
