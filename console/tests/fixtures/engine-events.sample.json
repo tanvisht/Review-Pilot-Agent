@@ -1,0 +1,230 @@
+[
+ {
+  "seq": 0,
+  "ts": 0,
+  "type": "status",
+  "status": "running"
+ },
+ {
+  "seq": 1,
+  "ts": 0,
+  "type": "node",
+  "node": "fetch_pr",
+  "status": "start"
+ },
+ {
+  "seq": 2,
+  "ts": 0,
+  "type": "node",
+  "node": "fetch_pr",
+  "status": "end",
+  "ms": 0,
+  "info": {
+   "title": "Sample: orders endpoint",
+   "head_sha": "local"
+  }
+ },
+ {
+  "seq": 3,
+  "ts": 0,
+  "type": "node",
+  "node": "triage",
+  "status": "start"
+ },
+ {
+  "seq": 4,
+  "ts": 0,
+  "type": "node",
+  "node": "triage",
+  "status": "end",
+  "ms": 0,
+  "info": {
+   "reviewable": 1,
+   "ignored": 0,
+   "skip_reason": null,
+   "partial": false
+  }
+ },
+ {
+  "seq": 5,
+  "ts": 0,
+  "type": "node",
+  "node": "plan",
+  "status": "start"
+ },
+ {
+  "seq": 6,
+  "ts": 0,
+  "type": "node",
+  "node": "plan",
+  "status": "end",
+  "ms": 0,
+  "info": {
+   "agents": [
+    "correctness",
+    "security",
+    "performance",
+    "tests",
+    "maintainability"
+   ]
+  }
+ },
+ {
+  "seq": 7,
+  "ts": 0,
+  "type": "node",
+  "node": "retrieve_context",
+  "status": "start"
+ },
+ {
+  "seq": 8,
+  "ts": 0,
+  "type": "node",
+  "node": "retrieve_context",
+  "status": "end",
+  "ms": 0,
+  "info": {
+   "chunks": 0
+  }
+ },
+ {
+  "seq": 9,
+  "ts": 0,
+  "type": "node",
+  "node": "crew_review",
+  "status": "start"
+ },
+ {
+  "seq": 10,
+  "ts": 0,
+  "type": "node",
+  "node": "crew_review",
+  "status": "end",
+  "ms": 0,
+  "info": {
+   "candidates": 3,
+   "backend": "direct",
+   "errors": {}
+  }
+ },
+ {
+  "seq": 11,
+  "ts": 0,
+  "type": "node",
+  "node": "validate",
+  "status": "start"
+ },
+ {
+  "seq": 12,
+  "ts": 0,
+  "type": "node",
+  "node": "validate",
+  "status": "end",
+  "ms": 0,
+  "info": {
+   "valid_total": 3,
+   "invalid": 0
+  }
+ },
+ {
+  "seq": 13,
+  "ts": 0,
+  "type": "node",
+  "node": "aggregate",
+  "status": "start"
+ },
+ {
+  "seq": 14,
+  "ts": 0,
+  "type": "node",
+  "node": "aggregate",
+  "status": "end",
+  "ms": 0,
+  "info": {
+   "status": "dry_run",
+   "verdict": "COMMENT",
+   "findings": 3
+  }
+ },
+ {
+  "seq": 15,
+  "ts": 0,
+  "type": "result",
+  "result": {
+   "pr": {
+    "ref": {
+     "owner": "local",
+     "repo": "diff",
+     "number": 1
+    },
+    "title": "Sample: orders endpoint",
+    "body": "",
+    "author": "",
+    "base_sha": "",
+    "head_sha": "local"
+   },
+   "status": "dry_run",
+   "verdict": "COMMENT",
+   "summary": "Found 3 issue(s) across 1 file(s): 2 major, 1 minor.",
+   "findings": [
+    {
+     "agent": "correctness",
+     "path": "api/orders.py",
+     "line": 46,
+     "end_line": null,
+     "severity": "major",
+     "confidence": 0.85,
+     "title": "Bare except swallows all errors",
+     "rationale": "A bare except also catches KeyboardInterrupt/SystemExit and hides real failures; catch the specific exceptions you expect.",
+     "suggestion": null,
+     "references": []
+    },
+    {
+     "agent": "security",
+     "path": "api/orders.py",
+     "line": 45,
+     "end_line": null,
+     "severity": "major",
+     "confidence": 0.8,
+     "title": "Unsafe deserialization with pickle",
+     "rationale": "pickle can execute arbitrary code while loading; never unpickle data that crosses a trust boundary. Use JSON or a signed format.",
+     "suggestion": null,
+     "references": []
+    },
+    {
+     "agent": "tests",
+     "path": "api/orders.py",
+     "line": 43,
+     "end_line": null,
+     "severity": "minor",
+     "confidence": 0.6,
+     "title": "No tests for new `restore_cart`",
+     "rationale": "This PR adds or changes public behaviour but touches no test files; add a test that pins the new behaviour and its edge cases.",
+     "suggestion": null,
+     "references": []
+    }
+   ],
+   "dropped": [],
+   "skipped_reason": null,
+   "partial": false,
+   "metrics": {
+    "candidates": 3,
+    "invalid_before_repair": 0,
+    "invalid_after_repair": 0,
+    "duplicates": 0,
+    "over_budget": 0,
+    "below_floor": 0,
+    "files_reviewed": 1,
+    "context_chunks": 0,
+    "repair_attempts": 0
+   }
+  }
+ },
+ {
+  "seq": 16,
+  "ts": 0,
+  "type": "status",
+  "status": "done",
+  "error": null
+ }
+]
